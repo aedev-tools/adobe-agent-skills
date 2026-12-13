@@ -26,13 +26,15 @@ function runVariants(mode) {
 
 
     function planRow(row) {
-        if (!row || typeof row.name !== "string" || !/\S/.test(row.name) || names["$" + row.name]) {
+        var existing = queue && row && row.existing === true;
+        if (existing && (row.name || row.media || row.text || row.locale)) throw Error("Existing comp cannot have edits");
+        if (!existing && (!row || typeof row.name !== "string" || !/\S/.test(row.name) || names["$" + row.name])) {
             throw Error("Supply a unique new comp name per variant");
         }
         if (row !== args && (row.dryRun !== undefined || row.render !== undefined)) {
             throw Error("Set dryRun and render at the top level");
         }
-        names["$" + row.name] = true;
+        if (!existing) names["$" + row.name] = true;
         if (mode === "localization" && !row.locale) throw Error("Specify a locale");
         var direction = row.direction;
         if (direction === undefined && row.locale) {
@@ -68,8 +70,8 @@ function runVariants(mode) {
             }
             edits.push({index: layer.index, source: item});
         }
-        if (!edits.length) throw Error("Supply text or media slots");
-        var plan = {name: row.name, edits: edits};
+        if (!edits.length && !existing) throw Error("Supply text or media slots");
+        var plan = {existing:existing, name: row.name, edits: edits};
         if (queue) {
             if (typeof row.output !== "string" || !/^\/.+\.[a-z0-9]+$/i.test(row.output)) {
                 throw Error("Specify an absolute output filename with extension");
@@ -86,9 +88,12 @@ function runVariants(mode) {
     }
 
     function applyRow(comp, plan) {
-        var copy = comp.duplicate();
-        created.push({id: copy.id, name: plan.name});
-        copy.name = plan.name;
+        var copy = comp;
+        if (!plan.existing) {
+            copy = comp.duplicate();
+            created.push({id:copy.id, name:plan.name});
+            copy.name = plan.name;
+        }
         for (var i = 0; i < plan.edits.length; i++) {
             var edit = plan.edits[i], layer = copy.layer(edit.index);
             if (edit.source) {
@@ -165,7 +170,7 @@ function runVariants(mode) {
                 outputs[i] = checkOutput(jobs[i], plans[i], true);
             }
         }
-        writeResult({count: created.length, created: created.slice(0, 25), queued: jobs.length,
+        writeResult({count: plans.length, created: created.slice(0, 25), queued: jobs.length,
             outputs:outputs, rendered: args.render === true ? jobs.length : 0});
     } catch (e) {
         // Never leave partially configured jobs enabled for a future render.

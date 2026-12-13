@@ -8,7 +8,7 @@ description: >
 allowed-tools: Bash(osascript *) Bash(chmod *) Bash(bash *) Read Write
 metadata:
   author: aedev-tools
-  version: "2.0"
+  version: "2.0.1"
 ---
 
 # After Effects

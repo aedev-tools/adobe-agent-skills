@@ -169,3 +169,10 @@ test('completed items can still have render=true in AE',()=>{
     Object.assign(f.jobs[0],{status:2,render:true});
     assert.equal(f.run('render-variations',{...row,name:'Next',output:'/tmp/Next.mov',render:true}).rendered,1);
 });
+test('queue the existing comp without duplicating it',()=>{
+    const f=fixture();
+    const r=f.run('render-variations',{existing:true,output:'/tmp/Existing.mov'});
+    assert.equal(r.queued,1);
+    assert.equal(f.items.length,1);
+    assert.ok(f.run('render-variations',{existing:true,...row,output:'/tmp/No.mov'}).error);
+});

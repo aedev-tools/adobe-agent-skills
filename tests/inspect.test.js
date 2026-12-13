@@ -7,7 +7,7 @@ function inspect(script, args) {
     let visits=0, result;
     const comp=Object.assign(new CompItem(),{name:'Main',numLayers:100,duration:2,frameDuration:0.04,
         layer(i){visits++;return {index:i,id:i,name:'Title '+i,matchName:'ADBE Text Layer',
-            property(key){if(key==='ADBE Transform Group')return {numProperties:1,property(){
+            numProperties:1,property(key){if(key==='ADBE Transform Group'||key===1)return {matchName:'ADBE Transform Group',numProperties:1,property(){
                 return {name:'Opacity',matchName:'ADBE Opacity',propertyType:1,numKeys:3};
             }};return null;}
         }}
@@ -37,4 +37,7 @@ test('diff reports changed, added and deleted items with a shared result cap',()
     const r=ctx.changes({a:['old'],b:['gone']},{a:['new'],c:['added']},2);
     assert.equal(r.total,3);
     assert.equal(r.changes.length,2);
+});
+test('AE 26 returns transform both by index and name',()=>{
+    assert.equal(inspect('property-search',{layerId:1,query:'opacity'}).result.matches.length,1);
 });

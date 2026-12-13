@@ -1,11 +1,12 @@
-// Named groups such as Transform are absent from layer.numProperties.
+// Some AE versions expose the same group through both named and indexed access.
 function visitLayerProperties(layer, visit) {
+    var named = {};
     function descend(group, path) {
         if (!group) return false;
         var n = group.numProperties;
         for (var j = 1; j <= n; j++) {
             var p = group.property(j);
-            if (!p) continue;
+            if (!p || (path === "" && named["$"+p.matchName])) continue;
             if (p.propertyType === PropertyType.PROPERTY) {
                 if (visit(p, path + p.name)) return true;
             } else if (descend(p, path + p.name + " / ")) return true;
@@ -17,6 +18,7 @@ function visitLayerProperties(layer, visit) {
         "ADBE Audio Group", "ADBE Layer Styles"];
     for (var i = 0; i < groups.length; i++) {
         var group = layer.property(groups[i]);
+        if (group) named["$"+group.matchName] = true;
         if (group && descend(group, group.name + " / ")) return true;
     }
     return descend(layer, "");
