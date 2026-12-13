@@ -176,3 +176,8 @@ test('queue the existing comp without duplicating it',()=>{
     assert.equal(f.items.length,1);
     assert.ok(f.run('render-variations',{existing:true,...row,output:'/tmp/No.mov'}).error);
 });
+test('Windows drive paths can be used for rendering',()=>{
+    const f=fixture();
+    const r=f.run('render-variations',{existing:true,output:'C:/Renders/Title.mov',dryRun:true});
+    assert.equal(r.dryRun,true);
+});

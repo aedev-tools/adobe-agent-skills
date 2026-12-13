@@ -73,7 +73,7 @@ function runVariants(mode) {
         if (!edits.length && !existing) throw Error("Supply text or media slots");
         var plan = {existing:existing, name: row.name, edits: edits};
         if (queue) {
-            if (typeof row.output !== "string" || !/^\/.+\.[a-z0-9]+$/i.test(row.output)) {
+            if (typeof row.output !== "string" || !/^(?:\/|[a-z]:[\\/]).+\.[a-z0-9]+$/i.test(row.output)) {
                 throw Error("Specify an absolute output filename with extension");
             }
             plan.output = new File(row.output);

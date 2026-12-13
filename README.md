@@ -1,6 +1,8 @@
-# After Effects Agent Skill for macOS
+# Adobe After Effects for AI Agents
 
-Control Adobe After Effects from a coding agent. Find layers, animate a selection, preview frames and generate localized versions using local ExtendScript. No extra AE panel is required.
+An open-source Agent Skill for Adobe After Effects. Use it with Claude Code, Codex, Cursor or any agent that supports [Agent Skills](https://agentskills.io) and can run local commands. Search layers, animate text, inspect frames and render versions from the project you have open.
+
+[Install the skill](#setup) · [Windows and Mac setup](#run-a-script) · [After Effects MCP](https://github.com/aedev-tools/after-effects-mcp)
 
 ```bash
 npx skills add aedev-tools/adobe-agent-skills --skill after-effects
@@ -17,7 +19,7 @@ Try “Preview a fade and 80 px upward entrance for every text layer in the acti
 
 ```bash
 cd skills/after-effects
-bash scripts/runner.sh scripts/batch-execute.jsx '{"target":{"type":"text"},"actions":[{"op":"animate-in","duration":0.6,"offsetY":80,"ease":"smooth"},{"op":"stagger","frames":3}],"dryRun":true}'
+node scripts/runner.mjs batch-execute '{"target":{"type":"text"},"actions":[{"op":"animate-in","duration":0.6,"offsetY":80,"ease":"smooth"},{"op":"stagger","frames":3}],"dryRun":true}'
 ```
 
 Remove `dryRun` to apply after review. One undo group covers the batch. A runtime failure may leave partial changes. Renders, exported files and cache purges can’t be undone with Cmd+Z.
@@ -66,11 +68,33 @@ Remove `dryRun` to apply after review. One undo group covers the batch. A runtim
 
 3. **Start prompting.** Open your AE project, open your coding agent, and describe what you want.
 
-## Requirements
+## Run a script
 
-- Adobe After Effects (any recent version)
-- macOS
-- A coding agent that supports [Agent Skills](https://agentskills.io) (Claude Code, Cursor, etc.)
+Open a comp. From the installed `after-effects` skill folder, run this command on either Windows or macOS with Node.js 22 or later. It reads the current selection.
+
+```sh
+node scripts/runner.mjs active-state
+```
+
+The runner accepts a script name and an optional JSON object. In shells that strip JSON quotes, save the JSON as UTF-8 and use `node scripts/runner.mjs find-layers "@filters.json"`. Run only trusted scripts. The operating system must have Adobe After Effects installed for live edits.
+
+| Platform | Connection | Verification |
+| --- | --- | --- |
+| Windows | [AfterFX.exe -r](https://helpx.adobe.com/after-effects/desktop/automate-in-after-effects/automate-animation/scripts.html) and Windows PowerShell for PNG previews | Automated runner tests use a simulated AE process. Live Windows AE validation is pending. |
+| macOS | JavaScript for Automation. The original Bash runner also works without Node. | Tested in AE 26.5.3, including edits, PNG previews, MP4 rendering and MOGRT export. |
+
+**Windows** — Start the intended AE instance first. If several versions are installed or your app is in a custom folder, set `AE_EXECUTABLE` to the full path of AfterFX.exe in the environment used by your agent. Example for PowerShell:
+
+```powershell
+$env:AE_EXECUTABLE = 'C:\Program Files\Adobe\Adobe After Effects 2026\Support Files\AfterFX.exe'
+node scripts/runner.mjs active-state
+```
+
+Use forward slashes in JSON paths, for example `C:/Renders/title.mp4`.
+
+**macOS** — If multiple versions are listed, put one exact app name in `~/.ae-assistant-config`. For direct Bash commands see the examples in the skill references.
+
+The [MCP server](https://github.com/aedev-tools/after-effects-mcp) is a separate, optional integration. The skill works independently.
 
 ## What's inside
 
@@ -106,19 +130,19 @@ The skill includes domain knowledge and tooling across the full After Effects sc
 
 ## Small queries
 
-From `skills/after-effects`, run just the query you need. The runner prints JSON to stdout. Each call has private temporary files. Exit 1 indicates failure. Exit 2 lists installed versions so you can put one full name in `~/.ae-assistant-config`.
+From `skills/after-effects`, run just the query you need. The runner prints JSON to stdout. Each call has private temporary files. Exit 1 indicates failure. Exit 2 lists installed versions.
 
 ```bash
 # Find up to ten matching comps
-bash scripts/runner.sh --background scripts/project-overview.jsx '{"mode":"search","type":"comp","nameContains":"Main","limit":10}'
+node scripts/runner.mjs project-overview '{"mode":"search","type":"comp","nameContains":"Main","limit":10}'
 
 # Read layer names and types without walking effects or expressions
-bash scripts/runner.sh --background scripts/comp-detail.jsx '{"compact":true,"limit":10}'
+node scripts/runner.mjs comp-detail '{"compact":true,"limit":10}'
 ```
 
 Pass `nextOffset` as `offset` for another page. Existing calls without these options still return full detail. For custom scripts, use [readArgs and writeResult](skills/after-effects/references/custom-jsx.md) instead of fixed temporary paths.
 
-Run `node --test tests/queries.test.js` for simulated project tests. On a Mac with AE configured, `bash tests/live.sh` checks concurrent reads and errors.
+Run `npm test` for simulated project tests. On a Mac with AE configured, `bash tests/live.sh` checks concurrent reads and errors.
 
 ## Feedback & Issues
 

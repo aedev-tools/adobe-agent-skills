@@ -4,11 +4,10 @@ description: >
   Automate Adobe After Effects via ExtendScript. Use when the user asks to
   create, modify, or query anything in an After Effects project — layers,
   keyframes, expressions, effects, compositions, assets, rendering, batch
-  operations. Generates and executes JSX ExtendScript via osascript on macOS.
-allowed-tools: Bash(osascript *) Bash(chmod *) Bash(bash *) Read Write
+  operations. Generate JSX or run local scripts on Windows and macOS.
 metadata:
   author: aedev-tools
-  version: "2.0.1"
+  version: "2.0.2"
 ---
 
 # After Effects
@@ -17,7 +16,7 @@ Enable “Allow Scripts to Write Files and Access Network” in AE Preferences >
 
 ## Choose a query
 
-Use `bash scripts/runner.sh --background scripts/NAME.jsx 'JSON'` for reads. Omit the JSON argument when unnecessary. Start with one query and expand only if the result leaves a specific question open.
+Use `node scripts/runner.mjs NAME 'JSON'` on Windows or macOS (Node 22+). Omit JSON or pass `"@args.json"` for a UTF-8 file. Translate Bash examples below and in references to that command on Windows. Mac without Node can use `bash scripts/runner.sh --background scripts/NAME.jsx 'JSON'`. Start with one query.
 
 | Need | Script and arguments |
 | --- | --- |
@@ -63,4 +62,4 @@ Consult only the relevant section of [fundamentals](rules/extendscript-fundament
 
 ## Recovery
 
-Exit 2 lists installations. Ask which to use and save the exact name in `~/.ae-assistant-config`. On failure inspect the error and AE scripting permissions. After a timeout or partial edit, check state before retrying. Never replay a mutation blindly. The runner logs script names and status in `~/.ae-assistant-log`.
+Exit 2 lists installations. Ask which to use. Set AE_EXECUTABLE to AfterFX.exe on Windows or save the Mac app name in `~/.ae-assistant-config`. On failure inspect the error and AE scripting permissions. After a timeout or partial edit, check state before retrying. Never replay a mutation blindly. The Bash runner logs script names and status in `~/.ae-assistant-log`.
