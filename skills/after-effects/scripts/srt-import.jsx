@@ -7,7 +7,6 @@
 //   "position": "bottom",       — "bottom", "center", "top" (optional)
 //   "compName": "Main Comp"     — target comp (optional, uses active)
 // }
-// Output: /tmp/ae-assistant-result.json
 
 #include "lib/json2.jsx"
 #include "lib/utils.jsx"

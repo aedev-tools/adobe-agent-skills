@@ -3,7 +3,6 @@
 //   "padding": 0,         — seconds of padding added to both ends (default 0)
 //   "recursive": false     — also trim nested precomps (default false)
 // }
-// Output: /tmp/ae-assistant-result.json
 
 #include "lib/json2.jsx"
 #include "lib/utils.jsx"

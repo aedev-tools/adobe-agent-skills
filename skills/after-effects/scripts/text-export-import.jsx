@@ -4,7 +4,6 @@
 //   "csvPath": "/tmp/project-text.csv" — file path for CSV
 // }
 // CSV format: comp_name, layer_name, layer_index, text_content
-// Output: /tmp/ae-assistant-result.json
 
 #include "lib/json2.jsx"
 #include "lib/utils.jsx"

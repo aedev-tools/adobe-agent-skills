@@ -2,7 +2,6 @@
 // Args: {
 //   "time": null    — split time in seconds (default: comp.time / CTI)
 // }
-// Output: /tmp/ae-assistant-result.json
 
 #include "lib/json2.jsx"
 #include "lib/utils.jsx"

@@ -6,7 +6,6 @@
 // }
 // Presets: "smooth", "smooth-in", "smooth-out", "sharp", "sharp-in", "sharp-out",
 //          "bounce", "elastic", "overshoot", "linear"
-// Output: /tmp/ae-assistant-result.json
 
 #include "lib/json2.jsx"
 #include "lib/utils.jsx"

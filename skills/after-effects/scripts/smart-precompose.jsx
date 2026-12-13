@@ -5,7 +5,6 @@
 //   "moveAttributes": true    — move all attributes into new comp (default true)
 // }
 // Operates on selected layers in active comp
-// Output: /tmp/ae-assistant-result.json
 
 #include "lib/json2.jsx"
 #include "lib/utils.jsx"

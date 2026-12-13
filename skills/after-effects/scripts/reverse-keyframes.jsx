@@ -1,6 +1,5 @@
 // reverse-keyframes.jsx — Reverse keyframe values in time (play animation backwards)
 // Args: {} — operates on selected properties in active comp
-// Output: /tmp/ae-assistant-result.json
 
 #include "lib/json2.jsx"
 #include "lib/utils.jsx"

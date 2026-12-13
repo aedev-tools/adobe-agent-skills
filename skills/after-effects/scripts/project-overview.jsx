@@ -1,8 +1,8 @@
 // project-overview.jsx — Smart project structure dump
+// Search: {"mode":"search","nameContains":"Main","type":"comp","limit":25,"offset":0}
 // Default: summary mode — shows folder tree with item counts, lists comps, summarizes footage
 // Args: { "mode": "full" } for the old full listing (use sparingly on large projects)
 //       { "mode": "folder", "folderName": "Images" } to list contents of a specific folder
-// Output: /tmp/ae-assistant-result.json
 
 #include "lib/json2.jsx"
 #include "lib/utils.jsx"
@@ -18,54 +18,61 @@
         mode: mode
     };
 
-    // --- SUMMARY MODE (default) ---
-    // Shows: folder tree with counts, all comps listed, footage summarized by type/folder
-
-    if (mode === "summary") {
-        var totalComps = 0;
-        var totalFootage = 0;
-        var totalSolids = 0;
-        var totalFolders = 0;
-        var totalMissing = 0;
-
-        // Count items globally
-        for (var i = 1; i <= app.project.numItems; i++) {
+    if (mode === "search") {
+        // Offset counts project items examined, including non-matches.
+        var offset = args.offset === undefined ? 0 : args.offset;
+        var limit = args.limit === undefined ? 25 : args.limit;
+        if (!validPage(offset, limit)) return;
+        var needle = String(args.nameContains || "").toLowerCase();
+        result.items = [];
+        while (offset < result.totalItems && result.items.length < limit) {
+            var candidate = app.project.item(++offset);
+            var kind = candidate instanceof CompItem ? "comp" :
+                candidate instanceof FolderItem ? "folder" : "footage";
+            if (args.type && kind !== args.type) continue;
+            if (needle && candidate.name.toLowerCase().indexOf(needle) < 0) continue;
+            result.items.push({id: candidate.id, name: candidate.name, type: kind,
+                folder: candidate.parentFolder === app.project.rootFolder ? "(root)" : candidate.parentFolder.name});
+        }
+        result.nextOffset = offset < result.totalItems ? offset : null;
+    } else if (mode === "summary") {
+        var totalFootage = 0, totalSolids = 0, totalFolders = 0, totalMissing = 0;
+        var extCounts = {};
+        result.compositions = [];
+        for (var i = 1; i <= result.totalItems; i++) {
             var item = app.project.item(i);
-            if (item instanceof CompItem) totalComps++;
-            else if (item instanceof FolderItem) totalFolders++;
-            else if (item instanceof FootageItem) {
-                if (item.mainSource instanceof SolidSource) totalSolids++;
-                else {
-                    totalFootage++;
-                    if (item.footageMissing) totalMissing++;
+            if (item instanceof CompItem) {
+                result.compositions.push({
+                    name: item.name, width: item.width, height: item.height,
+                    duration: item.duration, fps: item.frameRate, numLayers: item.numLayers,
+                    folder: item.parentFolder === app.project.rootFolder ? "(root)" : item.parentFolder.name
+                });
+            } else if (item instanceof FolderItem) {
+                totalFolders++;
+            } else if (item instanceof FootageItem) {
+                var source = item.mainSource;
+                if (source instanceof SolidSource) {
+                    totalSolids++;
+                    continue;
+                }
+                totalFootage++;
+                if (item.footageMissing) totalMissing++;
+                if (source instanceof FileSource && source.file) {
+                    var fileName = source.file.name;
+                    var dotIdx = fileName.lastIndexOf(".");
+                    var ext = dotIdx > 0 ? fileName.substring(dotIdx).toLowerCase() : "(no ext)";
+                    extCounts[ext] = (extCounts[ext] || 0) + 1;
                 }
             }
         }
 
         result.summary = {
-            compositions: totalComps,
+            compositions: result.compositions.length,
             footageFiles: totalFootage,
             solids: totalSolids,
             folders: totalFolders,
             missingFootage: totalMissing
         };
-
-        // List ALL compositions (these are always useful to know)
-        result.compositions = [];
-        for (var c = 1; c <= app.project.numItems; c++) {
-            var compItem = app.project.item(c);
-            if (compItem instanceof CompItem) {
-                result.compositions.push({
-                    name: compItem.name,
-                    width: compItem.width,
-                    height: compItem.height,
-                    duration: compItem.duration,
-                    fps: compItem.frameRate,
-                    numLayers: compItem.numLayers,
-                    folder: compItem.parentFolder === app.project.rootFolder ? "(root)" : compItem.parentFolder.name
-                });
-            }
-        }
 
         // Build folder tree with counts (NOT individual items)
         function summarizeFolder(folder, depth) {
@@ -94,18 +101,6 @@
 
         result.folderTree = summarizeFolder(app.project.rootFolder, 0);
 
-        // Group footage by file extension (show counts, not individual files)
-        var extCounts = {};
-        for (var e = 1; e <= app.project.numItems; e++) {
-            var eItem = app.project.item(e);
-            if (eItem instanceof FootageItem && eItem.mainSource instanceof FileSource) {
-                var fileName = eItem.mainSource.file.name;
-                var dotIdx = fileName.lastIndexOf(".");
-                var ext = dotIdx > 0 ? fileName.substring(dotIdx).toLowerCase() : "(no ext)";
-                if (!extCounts[ext]) extCounts[ext] = 0;
-                extCounts[ext]++;
-            }
-        }
         result.footageByType = extCounts;
     }
 

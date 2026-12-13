@@ -4,7 +4,6 @@
 //   "prefix": "_",             — folder name prefix (default "_" so they sort to top)
 //   "rootOnly": true           — only organize items at root level (default true)
 // }
-// Output: /tmp/ae-assistant-result.json
 
 #include "lib/json2.jsx"
 #include "lib/utils.jsx"

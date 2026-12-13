@@ -1,5 +1,7 @@
 // batch-rename.jsx — Rename layers, comps, or project items in bulk
 // Args: {
+//   "dryRun": true,         — preview only (default false)
+//   "selectedOnly": true,   — fail if no layers selected (default false)
 //   "target": "layers",     — "layers" (selected or all in active comp), "comps", "items"
 //   "mode": "find-replace", — "find-replace", "prefix", "suffix", "sequence", "trim"
 //   "find": "old text",     — for find-replace mode
@@ -11,7 +13,6 @@
 //   "trimStart": 0,         — for trim mode, characters to remove from start
 //   "trimEnd": 0            — for trim mode, characters to remove from end
 // }
-// Output: /tmp/ae-assistant-result.json
 
 #include "lib/json2.jsx"
 #include "lib/utils.jsx"
@@ -20,9 +21,19 @@
     app.beginUndoGroup("AE Assistant: Batch Rename");
     try {
         var args = readArgs();
+        if (args.dryRun !== undefined && typeof args.dryRun !== "boolean") {
+            writeResult({error: "dryRun must be a boolean"});
+            return;
+        }
+        var dryRun = args.dryRun === true;
         var target = args.target || "layers";
         var mode = args.mode || "find-replace";
 
+        var sequence = args.start === undefined ? 1 : args.start;
+        if (mode === "sequence" && (typeof sequence !== "number" || sequence % 1 !== 0)) {
+            writeResult({error: "start must be an integer"});
+            return;
+        }
         var renamedCount = 0;
         var renamed = [];
 
@@ -55,16 +66,21 @@
 
             if (mode === "sequence") {
                 var base = args.base || "Item";
-                var num = (args.start || 1) + renamedCount;
-                // Zero-pad if start suggests padding (e.g., start: 01)
-                var numStr = String(num);
-                newName = base + " " + numStr;
+                newName = base + " " + String(sequence++);
             } else {
                 newName = applyRename(oldName);
             }
 
             if (newName !== oldName) {
-                obj.name = newName;
+                if (!dryRun) {
+                    var locked = compName !== undefined && obj.locked;
+                    try {
+                        if (locked) obj.locked = false;
+                        obj.name = newName;
+                    } finally {
+                        if (locked) obj.locked = true;
+                    }
+                }
                 renamedCount++;
                 if (renamed.length < 50) {
                     var entry = { old: oldName, new: newName };
@@ -81,25 +97,13 @@
                 return;
             }
 
-            // Use selected layers if any, otherwise all layers
-            var layers = comp.selectedLayers;
-            if (layers.length === 0) {
-                // All layers
-                for (var i = 1; i <= comp.numLayers; i++) {
-                    var layer = comp.layer(i);
-                    var isLocked = layer.locked;
-                    layer.locked = false;
-                    renameItem(layer, comp.name);
-                    layer.locked = isLocked;
-                }
-            } else {
-                for (var s = 0; s < layers.length; s++) {
-                    var sLayer = layers[s];
-                    var wasLocked = sLayer.locked;
-                    sLayer.locked = false;
-                    renameItem(sLayer, comp.name);
-                    sLayer.locked = wasLocked;
-                }
+            var layers = args.selectedOnly ? comp.selectedLayers : getSelectedOrAllLayers(comp);
+            if (args.selectedOnly && !layers.length) {
+                writeResult({error: "Select at least one layer"});
+                return;
+            }
+            for (var i = 0; i < layers.length; i++) {
+                renameItem(layers[i], comp.name);
             }
         } else if (target === "comps") {
             // Rename all comps or selected comps
@@ -128,7 +132,8 @@
 
         writeResult({
             success: true,
-            message: "Renamed " + renamedCount + " items",
+            dryRun: dryRun,
+            message: (dryRun ? "Would rename " : "Renamed ") + renamedCount + " items",
             count: renamedCount,
             renamed: renamed
         });

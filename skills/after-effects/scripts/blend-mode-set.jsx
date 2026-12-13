@@ -2,7 +2,6 @@
 // Args: {
 //   "mode": "SCREEN"    — BlendingMode enum key: SCREEN, MULTIPLY, ADD, OVERLAY, etc.
 // }
-// Output: /tmp/ae-assistant-result.json
 
 #include "lib/json2.jsx"
 #include "lib/utils.jsx"

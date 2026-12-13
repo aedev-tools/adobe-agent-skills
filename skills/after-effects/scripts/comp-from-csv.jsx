@@ -11,7 +11,6 @@
 //   John,John Smith,CEO
 //   Jane,Jane Doe,CTO
 // This creates 2 comps: "Lower Third - John" and "Lower Third - Jane"
-// Output: /tmp/ae-assistant-result.json
 
 #include "lib/json2.jsx"
 #include "lib/utils.jsx"

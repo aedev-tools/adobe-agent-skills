@@ -7,7 +7,6 @@
 //   "outputModule": "Lossless",          — output module template name (optional)
 //   "renderTemplate": "Best Settings",   — render settings template name (optional)
 // }
-// Output: /tmp/ae-assistant-result.json
 
 #include "lib/json2.jsx"
 #include "lib/utils.jsx"

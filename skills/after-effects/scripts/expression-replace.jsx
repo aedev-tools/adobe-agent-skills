@@ -5,7 +5,6 @@
 //   "scope": "project",    — "project" or "comp" (active comp)
 //   "dryRun": true          — preview without making changes
 // }
-// Output: /tmp/ae-assistant-result.json
 
 #include "lib/json2.jsx"
 #include "lib/utils.jsx"

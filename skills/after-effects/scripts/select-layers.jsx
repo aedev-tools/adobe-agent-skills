@@ -11,7 +11,6 @@
 //   "nameContains": "BG",   — select layers whose name contains this string
 //   "invert": false         — invert selection
 // }
-// Output: /tmp/ae-assistant-result.json
 
 #include "lib/json2.jsx"
 #include "lib/utils.jsx"

@@ -7,7 +7,6 @@
 // }
 // If no source args: copies ease from first selected property's last keyframe.
 // Applies to all other selected keyframes.
-// Output: /tmp/ae-assistant-result.json
 
 #include "lib/json2.jsx"
 #include "lib/utils.jsx"

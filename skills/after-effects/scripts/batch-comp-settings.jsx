@@ -8,7 +8,6 @@
 //   "duration": 10,                      — new duration in seconds (optional)
 //   "bgColor": [0, 0, 0]                — new background color RGB 0-1 (optional)
 // }
-// Output: /tmp/ae-assistant-result.json
 
 #include "lib/json2.jsx"
 #include "lib/utils.jsx"

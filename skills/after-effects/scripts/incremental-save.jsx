@@ -3,7 +3,6 @@
 //   "comment": "before client revisions"  — optional comment appended to filename
 // }
 // Saves as: ProjectName_v001.aep, ProjectName_v002.aep, etc.
-// Output: /tmp/ae-assistant-result.json
 
 #include "lib/json2.jsx"
 #include "lib/utils.jsx"

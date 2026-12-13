@@ -5,7 +5,6 @@
 //   "direction": "forward",  — "forward" (top to bottom) or "reverse"
 //   "mode": "inPoint"        — "inPoint" (shift in-point), "startTime" (shift start), "keyframes" (shift keys)
 // }
-// Output: /tmp/ae-assistant-result.json
 
 #include "lib/json2.jsx"
 #include "lib/utils.jsx"

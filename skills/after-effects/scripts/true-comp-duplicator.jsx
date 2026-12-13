@@ -2,7 +2,6 @@
 // Args: { "compName": "Main Comp", "suffix": " COPY" }
 //   compName: optional, uses active comp if omitted
 //   suffix: optional, defaults to " COPY"
-// Output: /tmp/ae-assistant-result.json
 
 #include "lib/json2.jsx"
 #include "lib/utils.jsx"

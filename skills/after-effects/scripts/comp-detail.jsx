@@ -1,33 +1,14 @@
 // comp-detail.jsx — Medium detail for a specific composition
+// Optional: compact (names, indices and types only), offset (zero-based), limit.
 // Args: { "compName": "Main Comp" } or uses active comp if no args
-// Output: /tmp/ae-assistant-result.json
 
 #include "lib/json2.jsx"
 #include "lib/utils.jsx"
 
 (function() {
     var args = readArgs();
-    var comp = null;
-
-    if (args.compName) {
-        for (var i = 1; i <= app.project.numItems; i++) {
-            var item = app.project.item(i);
-            if (item instanceof CompItem && item.name === args.compName) {
-                comp = item;
-                break;
-            }
-        }
-        if (!comp) {
-            writeResult({ error: "Composition not found: " + args.compName });
-            return;
-        }
-    } else {
-        comp = app.project.activeItem;
-        if (!comp || !(comp instanceof CompItem)) {
-            writeResult({ error: "No active composition" });
-            return;
-        }
-    }
+    var comp = queryComp(args);
+    if (!comp) return;
 
     var result = {
         comp: comp.name,
@@ -39,8 +20,21 @@
         layers: []
     };
 
-    for (var j = 1; j <= comp.numLayers; j++) {
+    var offset = args.offset === undefined ? 0 : args.offset;
+    var total = comp.numLayers;
+    var limit = args.limit === undefined ? (args.compact ? 25 : Math.max(total, 1)) : args.limit;
+    if (!validPage(offset, limit)) return;
+    var end = Math.min(offset + limit, total);
+    if (args.compact || args.limit !== undefined || args.offset !== undefined) {
+        result.totalLayers = total;
+        result.nextOffset = end < total ? end : null;
+    }
+    for (var j = offset + 1; j <= end; j++) {
         var layer = comp.layer(j);
+        if (args.compact) {
+            result.layers.push({index: j, name: layer.name, type: getLayerType(layer)});
+            continue;
+        }
         var layerInfo = {
             index: layer.index,
             name: layer.name,

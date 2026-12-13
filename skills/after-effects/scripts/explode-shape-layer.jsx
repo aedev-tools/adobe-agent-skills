@@ -4,7 +4,6 @@
 //   "deleteOriginal": false         — delete original after splitting (default false)
 // }
 // Each top-level shape group becomes its own layer
-// Output: /tmp/ae-assistant-result.json
 
 #include "lib/json2.jsx"
 #include "lib/utils.jsx"

@@ -1,10 +1,13 @@
 // active-state.jsx — Returns current AE working state
-// Output: /tmp/ae-assistant-result.json
+// Optional: limit caps each list and includes selection totals for the active comp.
 
 #include "lib/json2.jsx"
 #include "lib/utils.jsx"
 
 (function() {
+    var args = readArgs();
+    var limit = args.limit === undefined ? Infinity : args.limit;
+    if (args.limit !== undefined && !validPage(0, limit)) return;
     var result = {
         aeVersion: app.version,
         activeComp: null,
@@ -30,7 +33,7 @@
         result.workAreaEnd = comp.workAreaStart + comp.workAreaDuration;
 
         var sel = comp.selectedLayers;
-        for (var i = 0; i < sel.length; i++) {
+        for (var i = 0; i < Math.min(limit, sel.length); i++) {
             result.selectedLayers.push({
                 index: sel[i].index,
                 name: sel[i].name,
@@ -39,7 +42,11 @@
         }
 
         var selProps = comp.selectedProperties;
-        for (var j = 0; j < selProps.length; j++) {
+        if (args.limit !== undefined) {
+            result.selectedLayerCount = sel.length;
+            result.selectedPropertyCount = selProps.length;
+        }
+        for (var j = 0; j < Math.min(limit, selProps.length); j++) {
             result.selectedProperties.push({
                 name: selProps[j].name,
                 matchName: selProps[j].matchName

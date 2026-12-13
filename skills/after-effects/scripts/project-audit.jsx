@@ -1,7 +1,6 @@
 // project-audit.jsx — Comprehensive project health check
 // Args: { "checks": ["unused", "missing", "expressions", "duplicates", "fonts", "empty"] }
 //   Default: all checks enabled
-// Output: /tmp/ae-assistant-result.json
 
 #include "lib/json2.jsx"
 #include "lib/utils.jsx"

@@ -17,7 +17,7 @@ npx skills add aedev-tools/adobe-agent-skills
 - **Reads your project** — understands your comps, layers, properties, keyframes, and expressions
 - **Generates and runs ExtendScript** — you describe what you want, it writes and executes the code
 - **Covers the full AE workflow** — layers, keyframes, expressions, effects, compositions, assets, and rendering
-- **Always undoable** — every action wraps in an undo group, Cmd+Z always works
+- **Preview bulk edits** — inspect a rename before applying it. File writes, renders and cache purges can’t be undone with Cmd+Z.
 
 ## Example prompts
 
@@ -80,7 +80,7 @@ The skill includes domain knowledge and tooling across the full After Effects sc
 | Rendering | Render queue, output modules, export |
 | Batch Operations | Bulk modifications across layers and comps |
 
-**34 built-in scripts** that handle common tasks without generating code:
+**32 built-in actions** that handle common tasks without generating code:
 
 | Script | What it does |
 |---|---|
@@ -95,9 +95,23 @@ The skill includes domain knowledge and tooling across the full After Effects sc
 | Easing Presets | Apply smooth, snappy, or bounce easing |
 | Smart Precompose | Precompose with auto-trimmed duration |
 | True Comp Duplicator | Deep-clone comps with independent sub-comps |
-| …and 23 more | Anchor points, expressions, fonts, rendering, cleanup, etc. |
+| …and 21 more | Anchor points, expressions, fonts, rendering, cleanup, etc. |
 
-Plus query scripts that read your project state without stealing focus — from a lightweight overview down to individual layer properties — so the agent only loads the context it needs.
+## Small queries
+
+From `skills/after-effects`, run just the query you need. The runner prints JSON to stdout. Each call has private temporary files. Exit 1 indicates failure. Exit 2 lists installed versions so you can put one full name in `~/.ae-assistant-config`.
+
+```bash
+# Find up to ten matching comps
+bash scripts/runner.sh --background scripts/project-overview.jsx '{"mode":"search","type":"comp","nameContains":"Main","limit":10}'
+
+# Read layer names and types without walking effects or expressions
+bash scripts/runner.sh --background scripts/comp-detail.jsx '{"compact":true,"limit":10}'
+```
+
+Pass `nextOffset` as `offset` for another page. Existing calls without these options still return full detail. For custom scripts, use [readArgs and writeResult](skills/after-effects/references/custom-jsx.md) instead of fixed temporary paths.
+
+Run `node --test tests/queries.test.js` for simulated project tests. On a Mac with AE configured, `bash tests/live.sh` checks concurrent reads and errors.
 
 ## Feedback & Issues
 

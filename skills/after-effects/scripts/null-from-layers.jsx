@@ -4,7 +4,6 @@
 //   "prefix": "Ctrl",             — custom prefix when naming is "custom"
 //   "position": "layer-center"    — "layer-center", "layer-anchor", "comp-center"
 // }
-// Output: /tmp/ae-assistant-result.json
 
 #include "lib/json2.jsx"
 #include "lib/utils.jsx"

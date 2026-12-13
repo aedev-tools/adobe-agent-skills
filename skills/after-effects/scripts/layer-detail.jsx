@@ -2,33 +2,19 @@
 // Args: { "compName": "Main Comp", "layerNames": ["Logo"] }
 //   or: { "layerNames": ["Logo"] } (uses active comp)
 //   or: {} (uses selected layers in active comp)
-// Output: /tmp/ae-assistant-result.json
 
 #include "lib/json2.jsx"
 #include "lib/utils.jsx"
 
 (function() {
     var args = readArgs();
-    var comp = null;
+    var comp = queryComp(args);
+    if (!comp) return;
 
-    if (args.compName) {
-        for (var i = 1; i <= app.project.numItems; i++) {
-            var item = app.project.item(i);
-            if (item instanceof CompItem && item.name === args.compName) {
-                comp = item;
-                break;
-            }
-        }
-        if (!comp) {
-            writeResult({ error: "Composition not found: " + args.compName });
-            return;
-        }
-    } else {
-        comp = app.project.activeItem;
-        if (!comp || !(comp instanceof CompItem)) {
-            writeResult({ error: "No active composition" });
-            return;
-        }
+    if (args.transformOnly !== undefined &&
+        (Object.prototype.toString.call(args.transformOnly) !== "[object Array]" || !args.transformOnly.length)) {
+        writeResult({error: "transformOnly expects an array of transform matchNames"});
+        return;
     }
 
     // Determine which layers to detail
@@ -62,13 +48,14 @@
             matchName: prop.matchName,
             value: null,
             numKeys: prop.numKeys,
-            keyframes: [],
             expressionEnabled: prop.expressionEnabled,
             expression: prop.expressionEnabled ? prop.expression : null
         };
 
         try { detail.value = prop.value; } catch(e) {}
 
+        if (args.includeKeys === false) return detail;
+        detail.keyframes = [];
         for (var k = 1; k <= prop.numKeys; k++) {
             var kf = {
                 time: prop.keyTime(k),
@@ -148,12 +135,18 @@
             if (layer instanceof AVLayer && layer.threeDLayer) {
                 transformProps.push("ADBE Rotate X", "ADBE Rotate Y", "ADBE Orientation");
             }
+            if (args.transformOnly) transformProps = args.transformOnly;
             for (var t = 0; t < transformProps.length; t++) {
                 var tfProp = xf.property(transformProps[t]);
                 if (tfProp) {
                     layerData.transform[transformProps[t]] = getPropertyDetail(tfProp);
                 }
             }
+        }
+
+        if (args.transformOnly) {
+            result.layers.push(layerData);
+            continue;
         }
 
         // Effects

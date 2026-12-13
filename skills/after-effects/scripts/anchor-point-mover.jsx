@@ -4,7 +4,6 @@
 //                              "bottom-left", "bottom", "bottom-right"
 // }
 // Operates on selected layers in active comp
-// Output: /tmp/ae-assistant-result.json
 
 #include "lib/json2.jsx"
 #include "lib/utils.jsx"

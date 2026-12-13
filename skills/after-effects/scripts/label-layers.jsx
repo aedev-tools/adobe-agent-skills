@@ -4,7 +4,6 @@
 //   "target": "selected",    — "selected", "all", or type: "text", "shape", "solid", etc.
 //   "nameContains": ""       — optional filter by layer name
 // }
-// Output: /tmp/ae-assistant-result.json
 
 #include "lib/json2.jsx"
 #include "lib/utils.jsx"

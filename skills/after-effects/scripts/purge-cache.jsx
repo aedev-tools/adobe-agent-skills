@@ -6,7 +6,6 @@
 //   "snapshots": true,      — purge snapshot caches (default true)
 //   "dryRun": false         — preview disk cache size without deleting
 // }
-// Output: /tmp/ae-assistant-result.json
 
 #include "lib/json2.jsx"
 #include "lib/utils.jsx"

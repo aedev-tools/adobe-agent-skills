@@ -1,6 +1,5 @@
 // font-inventory.jsx — List all fonts used across the project
 // Args: {} (scans entire project) or { "compName": "Main Comp" }
-// Output: /tmp/ae-assistant-result.json
 
 #include "lib/json2.jsx"
 #include "lib/utils.jsx"

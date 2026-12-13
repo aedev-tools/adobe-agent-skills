@@ -2,7 +2,6 @@
 // Args: {
 //   "mode": "fit"    — "fit" (letterbox), "fill" (crop), "stretch" (non-uniform)
 // }
-// Output: /tmp/ae-assistant-result.json
 
 #include "lib/json2.jsx"
 #include "lib/utils.jsx"

@@ -1,10 +1,16 @@
 // utils.jsx — Shared helpers for AE Assistant query scripts
 // All query scripts #include this file
 
+// Direct JSX execution keeps the legacy paths. The runner supplies a private directory.
+function assistantFile(name) {
+    var dir = $.global.__aeAssistantDir;
+    return new File(dir ? dir + "/" + name : "/tmp/ae-assistant-" + name);
+}
+
 // Write JSON result to temp output file
 function writeResult(obj) {
     var jsonStr = JSON.stringify(obj);
-    var outFile = new File("/tmp/ae-assistant-result.json");
+    var outFile = assistantFile("result.json");
     outFile.encoding = "UTF-8";
     outFile.open("w");
     outFile.write(jsonStr);
@@ -18,7 +24,7 @@ function writeError(message, detail) {
         errStr += ',"detail":"' + String(detail).replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\n/g, '\\n') + '"';
     }
     errStr += '}';
-    var outFile = new File("/tmp/ae-assistant-result.json");
+    var outFile = assistantFile("result.json");
     outFile.encoding = "UTF-8";
     outFile.open("w");
     outFile.write(errStr);
@@ -36,13 +42,16 @@ function appendLog(message) {
 
 // Read arguments from temp input file
 function readArgs() {
-    var argFile = new File("/tmp/ae-assistant-args.json");
-    if (!argFile.exists) return {};
+    var argFile = assistantFile("args.json");
+    if (!argFile.exists) {
+        if ($.global.__aeAssistantDir) throw new Error("Missing arguments file");
+        return {};
+    }
     argFile.encoding = "UTF-8";
-    argFile.open("r");
+    if (!argFile.open("r")) throw new Error("Cannot read arguments");
     var content = argFile.read();
     argFile.close();
-    if (!content || content.length === 0) return {};
+    if (!content && !$.global.__aeAssistantDir) return {};
     return JSON.parse(content);
 }
 
@@ -122,6 +131,22 @@ function getCompByName(name) {
     return null;
 }
 
+// Search results carry IDs so queries can distinguish identically named comps.
+function queryComp(args) {
+    if (args.compId === undefined && !args.compName) return getActiveComp();
+    var comp = null;
+    if (args.compId !== undefined) {
+        try { comp = app.project.itemByID(args.compId); } catch (e) {}
+    } else {
+        comp = getCompByName(args.compName);
+    }
+    if (!(comp instanceof CompItem) || (args.compName && comp.name !== args.compName)) {
+        writeResult({error: "Composition not found", compId: args.compId, compName: args.compName});
+        return null;
+    }
+    return comp;
+}
+
 // Recursive property tree walker — calls leafFn(prop, path) on each leaf property
 function walkProperties(group, leafFn, path) {
     if (path === undefined) path = "";
@@ -154,4 +179,14 @@ function bubbleSort(arr, compareFn) {
 // Convert frame count to seconds using comp's frame duration
 function framesToSeconds(frames, comp) {
     return frames * comp.frameDuration;
+}
+
+// Check page bounds before crossing the host API for individual layers.
+function validPage(offset, limit) {
+    if (typeof offset !== "number" || offset < 0 || offset % 1 !== 0 ||
+        typeof limit !== "number" || limit < 1 || limit % 1 !== 0) {
+        writeResult({error: "Use integer offset >= 0 and integer limit >= 1"});
+        return false;
+    }
+    return true;
 }

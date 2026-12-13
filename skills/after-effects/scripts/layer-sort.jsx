@@ -4,7 +4,6 @@
 //   "order": "ascending"    — "ascending" or "descending"
 // }
 // Operates on selected layers (or all layers if none selected) in active comp
-// Output: /tmp/ae-assistant-result.json
 
 #include "lib/json2.jsx"
 #include "lib/utils.jsx"
