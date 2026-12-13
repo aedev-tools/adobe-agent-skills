@@ -26,16 +26,16 @@
 
         // Define easing presets as [speed, influence] pairs
         var presets = {
-            "smooth":      { in: [0, 75],  out: [0, 75] },
-            "smooth-in":   { in: [0, 75],  out: null },
-            "smooth-out":  { in: null,     out: [0, 75] },
-            "sharp":       { in: [0, 33],  out: [0, 33] },
-            "sharp-in":    { in: [0, 33],  out: null },
-            "sharp-out":   { in: null,     out: [0, 33] },
-            "snappy":      { in: [0, 90],  out: [0, 20] },
-            "snappy-in":   { in: [0, 90],  out: null },
-            "snappy-out":  { in: null,     out: [0, 20] },
-            "linear":      { in: [0, 16.67], out: [0, 16.67] }
+            "smooth":      { "in": [0, 75],  out: [0, 75] },
+            "smooth-in":   { "in": [0, 75],  out: null },
+            "smooth-out":  { "in": null,     out: [0, 75] },
+            "sharp":       { "in": [0, 33],  out: [0, 33] },
+            "sharp-in":    { "in": [0, 33],  out: null },
+            "sharp-out":   { "in": null,     out: [0, 33] },
+            "snappy":      { "in": [0, 90],  out: [0, 20] },
+            "snappy-in":   { "in": [0, 90],  out: null },
+            "snappy-out":  { "in": null,     out: [0, 20] },
+            "linear":      { "in": [0, 16.67], out: [0, 16.67] }
         };
 
         // Expression-based presets (applied as expressions, not keyframe easing)
@@ -74,7 +74,7 @@
 
             // Override influence if provided
             if (args.influence) {
-                if (easeConfig.in) easeConfig.in = [0, args.influence];
+                if (easeConfig["in"]) easeConfig["in"] = [0, args.influence];
                 if (easeConfig.out) easeConfig.out = [0, args.influence];
             }
 
@@ -99,45 +99,26 @@
                     }
                 }
 
-                // Determine number of dimensions for ease values
-                var dims = 1;
-                try {
-                    var testVal = prop.keyValue(1);
-                    if (testVal instanceof Array) dims = testVal.length;
-                } catch (e) {}
-
+                // Spatial Position uses one speed along its path, even in 3D.
+                var dims = prop.propertyValueType === PropertyValueType.TwoD ? 2 :
+                    (prop.propertyValueType === PropertyValueType.ThreeD ? 3 : 1);
+                var applyIn = easeConfig["in"] && (applyTo === "both" || applyTo === "in");
+                var applyOut = easeConfig.out && (applyTo === "both" || applyTo === "out");
+                if (!applyIn && !applyOut) continue;
+                var easeIn = [], easeOut = [];
+                for (var d = 0; d < dims; d++) {
+                    if (applyIn) easeIn.push(new KeyframeEase(easeConfig["in"][0], easeConfig["in"][1]));
+                    if (applyOut) easeOut.push(new KeyframeEase(easeConfig.out[0], easeConfig.out[1]));
+                }
+                var interp = preset === "linear" ? KeyframeInterpolationType.LINEAR : KeyframeInterpolationType.BEZIER;
                 for (var ki = 0; ki < keyIndices.length; ki++) {
                     var idx = keyIndices[ki];
-
-                    if (easeConfig.in && (applyTo === "both" || applyTo === "in")) {
-                        var easeIn = [];
-                        for (var d = 0; d < dims; d++) {
-                            easeIn.push(new KeyframeEase(easeConfig.in[0], easeConfig.in[1]));
-                        }
-                        prop.setTemporalEaseAtKey(idx, easeIn);
-                    }
-
-                    if (easeConfig.out && (applyTo === "both" || applyTo === "out")) {
-                        var easeOut = [];
-                        for (var d2 = 0; d2 < dims; d2++) {
-                            easeOut.push(new KeyframeEase(easeConfig.out[0], easeConfig.out[1]));
-                        }
-                        // setTemporalEaseAtKey takes (keyIndex, easeIn, easeOut)
-                        // To set only out, we need to preserve the current in
-                        var currentIn = prop.keyInTemporalEase(idx);
-                        prop.setTemporalEaseAtKey(idx, currentIn, easeOut);
-                    }
-
-                    if (easeConfig.in && easeConfig.out && applyTo === "both") {
-                        var bIn = [];
-                        var bOut = [];
-                        for (var d3 = 0; d3 < dims; d3++) {
-                            bIn.push(new KeyframeEase(easeConfig.in[0], easeConfig.in[1]));
-                            bOut.push(new KeyframeEase(easeConfig.out[0], easeConfig.out[1]));
-                        }
-                        prop.setTemporalEaseAtKey(idx, bIn, bOut);
-                    }
-
+                    var inEase = applyIn ? easeIn : prop.keyInTemporalEase(idx);
+                    var outEase = applyOut ? easeOut : prop.keyOutTemporalEase(idx);
+                    var inType = applyIn ? interp : prop.keyInInterpolationType(idx);
+                    var outType = applyOut ? interp : prop.keyOutInterpolationType(idx);
+                    prop.setInterpolationTypeAtKey(idx, inType, outType);
+                    if (preset !== "linear") prop.setTemporalEaseAtKey(idx, inEase, outEase);
                     appliedCount++;
                 }
             }

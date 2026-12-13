@@ -176,37 +176,12 @@ var ease = new KeyframeEase(0, 33.33);
 
 ### Applying Temporal Ease
 
-The number of `KeyframeEase` objects in each array MUST match the property dimensions:
-- 1D property (Rotation, Opacity): arrays of 1
-- 2D property (Position 2D, Scale 2D): arrays of 2
-- 3D property (Position 3D, Scale 3D): arrays of 3
+Use [propertyValueType to size the ease arrays](https://ae-scripting.docsforadobe.dev/property/property/#propertysettemporaleaseatkey).
+`TwoD` takes two handles and `ThreeD` takes three, as in Scale. All other types take one. In particular, Position has a single temporal speed along its 2D or 3D motion path.
 
 ```jsx
-// Example: 2D position — two KeyframeEase objects per array
-var easeIn  = new KeyframeEase(0, 33.33);
-var easeOut = new KeyframeEase(0, 33.33);
-
-prop.setTemporalEaseAtKey(keyIndex,
-    [easeIn, easeIn],    // inEase  (one per dimension)
-    [easeOut, easeOut]    // outEase (one per dimension)
-);
-```
-
-```jsx
-// Example: 1D property (Opacity) — one KeyframeEase per array
-var opacityProp = layer.property("ADBE Transform Group").property("ADBE Opacity");
-var easeIn1D  = new KeyframeEase(0, 33.33);
-var easeOut1D = new KeyframeEase(0, 33.33);
-opacityProp.setTemporalEaseAtKey(keyIndex, [easeIn1D], [easeOut1D]);
-```
-
-```jsx
-// Example: 3D position — three KeyframeEase objects per array
-var ease3D = new KeyframeEase(0, 33.33);
-prop.setTemporalEaseAtKey(keyIndex,
-    [ease3D, ease3D, ease3D],
-    [ease3D, ease3D, ease3D]
-);
+// Spatial Position, Opacity or Rotation
+prop.setTemporalEaseAtKey(keyIndex, [new KeyframeEase(0, 33.33)], [new KeyframeEase(0, 75)]);
 ```
 
 ### Reading Temporal Ease
@@ -225,12 +200,14 @@ for (var i = 0; i < easeInArr.length; i++) {
 
 ## Common Easing Presets
 
+The following four examples assume 2D Scale.
+
 ### Easy Ease (Smooth In and Out)
 
 ```jsx
 var easeIn  = new KeyframeEase(0, 33.33);
 var easeOut = new KeyframeEase(0, 33.33);
-// Apply to a 2D property:
+// Apply to 2D Scale
 prop.setTemporalEaseAtKey(keyIndex, [easeIn, easeIn], [easeOut, easeOut]);
 ```
 
@@ -263,7 +240,8 @@ prop.setTemporalEaseAtKey(keyIndex, [easeIn, easeIn], [easeOut, easeOut]);
 ```jsx
 function easyEaseAll(prop) {
     for (var k = 1; k <= prop.numKeys; k++) {
-        var dims = prop.value instanceof Array ? prop.value.length : 1;
+        var dims = prop.propertyValueType === PropertyValueType.TwoD ? 2 :
+            (prop.propertyValueType === PropertyValueType.ThreeD ? 3 : 1);
         var eIn  = [];
         var eOut = [];
         for (var d = 0; d < dims; d++) {
@@ -389,16 +367,16 @@ try {
     opa.setValueAtTime(endTime, 100);
 
     // Apply ease out on first keyframe, ease in on second
-    // Position (2D = 2 ease objects)
+    // Position has one speed along the path
     var posKey1 = pos.nearestKeyIndex(startTime);
     var posKey2 = pos.nearestKeyIndex(endTime);
     pos.setTemporalEaseAtKey(posKey1,
-        [new KeyframeEase(0, 33.33), new KeyframeEase(0, 33.33)],
-        [new KeyframeEase(0, 75), new KeyframeEase(0, 75)]
+        [new KeyframeEase(0, 33.33)],
+        [new KeyframeEase(0, 75)]
     );
     pos.setTemporalEaseAtKey(posKey2,
-        [new KeyframeEase(0, 75), new KeyframeEase(0, 75)],
-        [new KeyframeEase(0, 33.33), new KeyframeEase(0, 33.33)]
+        [new KeyframeEase(0, 75)],
+        [new KeyframeEase(0, 33.33)]
     );
 
     // Opacity (1D = 1 ease object)
@@ -414,8 +392,8 @@ try {
     );
 
     // Make position path linear (straight line, no curve)
-    pos.setSpatialTangentsAtKey(posKey1, [0, 0, 0], [0, 0, 0]);
-    pos.setSpatialTangentsAtKey(posKey2, [0, 0, 0], [0, 0, 0]);
+    pos.setSpatialTangentsAtKey(posKey1, [0, 0], [0, 0]);
+    pos.setSpatialTangentsAtKey(posKey2, [0, 0], [0, 0]);
 
 } catch (e) {
     alert("Error: " + e.toString());
@@ -470,7 +448,7 @@ function copyKeyframes(srcProp, dstProp) {
 ## MUST
 
 - **MUST** remove keyframes from highest index to lowest to avoid index shifting during removal.
-- **MUST** match the number of `KeyframeEase` objects to the property dimensions (1 for 1D, 2 for 2D, 3 for 3D).
+- **MUST** use one temporal ease handle per side for spatial Position.
 - **MUST** check `prop.numKeys` before accessing keyframe data via `keyTime()` or `keyValue()`.
 - **MUST** use `setValueAtTime()` to add or modify keyframes on an already-keyframed property.
 - **MUST** set interpolation type to `BEZIER` before applying temporal ease (ease has no effect on `LINEAR` or `HOLD` keyframes).
@@ -491,7 +469,7 @@ function copyKeyframes(srcProp, dstProp) {
 
 ## Gotchas
 
-- `setTemporalEaseAtKey()` requires arrays of `KeyframeEase` matching the property dimensions (2 for 2D Position, 3 for 3D Position, 1 for Opacity or Rotation). Mismatched array length causes a runtime error.
+- `setTemporalEaseAtKey()` requires arrays of `KeyframeEase` sized by propertyValueType (2 for TwoD, 3 for ThreeD, 1 otherwise). Mismatched array length causes a runtime error.
 - `prop.value` on a keyframed property returns the value at the **current time indicator**, not any specific keyframe. Use `prop.keyValue(k)` for a specific keyframe or `prop.valueAtTime(t, false)` for an arbitrary time.
 - Keyframe indices are **1-based**. `keyTime(0)` will throw an error.
 - `nearestKeyIndex(time)` returns the closest keyframe to the given time, not necessarily one at that exact time. Always verify with `keyTime()` if exact matching matters.

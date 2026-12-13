@@ -28,7 +28,7 @@
         while (offset < result.totalItems && result.items.length < limit) {
             var candidate = app.project.item(++offset);
             var kind = candidate instanceof CompItem ? "comp" :
-                candidate instanceof FolderItem ? "folder" : "footage";
+                (candidate instanceof FolderItem ? "folder" : "footage");
             if (args.type && kind !== args.type) continue;
             if (needle && candidate.name.toLowerCase().indexOf(needle) < 0) continue;
             result.items.push({id: candidate.id, name: candidate.name, type: kind,

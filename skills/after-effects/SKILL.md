@@ -8,7 +8,7 @@ description: >
 allowed-tools: Bash(osascript *) Bash(chmod *) Bash(bash *) Read Write
 metadata:
   author: aedev-tools
-  version: "1.1"
+  version: "2.0"
 ---
 
 # After Effects
@@ -30,6 +30,13 @@ Use `bash scripts/runner.sh --background scripts/NAME.jsx 'JSON'` for reads. Omi
 | Diagnostics | `expression-errors` (optional `compName`), `font-inventory`, or `project-audit` with e.g. `{"checks":["missing"]}` |
 
 For search and comp pages, pass a non-null `nextOffset` back as `offset` with the same filters. Stop when answered. A sample is not the entire selection. For duplicate comp names, pass the search result ID as `compId` to comp-detail or layer-detail. Verify edit targets separately. Refresh targets after edits or user changes.
+
+## Shortcuts
+
+- [Inspection](references/inspect.md) — find-layers, property-search, project-diff, preflight. Use preview-frame or contact-sheet for visual checks. Open the returned PNG.
+- [Batch](references/batch.md) — batch-execute combines transforms, keys, effects, animate-in/out and stagger in one undo group. Start with dryRun and a narrow target. Never replay partial work.
+- [Design](references/design.md) — text-animator, align-distribute, grid-layout, responsive-layout, auto-background, motion-path, controller-builder, color-replace, loop-builder.
+- [Production](references/production.md) — template-fill, localization, text-overflow, asset-dependency-map, render-variations, mogrt-builder. Review variants before queueing. Ask before saves and exports.
 
 ## Actions
 

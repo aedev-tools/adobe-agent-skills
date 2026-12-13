@@ -1,23 +1,30 @@
-# Adobe Suite Skills
+# After Effects Agent Skill for macOS
 
-AI agent skills for creative tools. Start with After Effects automation — describe what you want in natural language, and Claude Code (or other agents) will generate and execute the code for you.
-
-Built by [aedev.tools](https://aedev.tools)
-
-![AE Skills Demo](assets/demo.gif)
+Control Adobe After Effects from a coding agent. Find layers, animate a selection, preview frames and generate localized versions using local ExtendScript. No extra AE panel is required.
 
 ```bash
-npx skills add aedev-tools/adobe-agent-skills
+npx skills add aedev-tools/adobe-agent-skills --skill after-effects
 ```
 
----
+## What's new in 2.0
 
-## What it does
+- [Layer batches](skills/after-effects/references/batch.md) validate a set of edits before applying them in one undo group.
+- [Inspection](skills/after-effects/references/inspect.md) includes layer and property search, snapshot comparisons, preflight checks, frame previews and contact sheets.
+- [Motion design](skills/after-effects/references/design.md) covers typography, layout, paths, controllers, colors and loops.
+- [Production](skills/after-effects/references/production.md) covers template versions, RTL text, overflow, dependencies, render variants and MOGRT export.
 
-- **Reads your project** — understands your comps, layers, properties, keyframes, and expressions
-- **Generates and runs ExtendScript** — you describe what you want, it writes and executes the code
-- **Covers the full AE workflow** — layers, keyframes, expressions, effects, compositions, assets, and rendering
-- **Preview bulk edits** — inspect a rename before applying it. File writes, renders and cache purges can’t be undone with Cmd+Z.
+Try “Preview a fade and 80 px upward entrance for every text layer in the active comp. Stagger by three frames. Show the count before applying.”
+
+```bash
+cd skills/after-effects
+bash scripts/runner.sh scripts/batch-execute.jsx '{"target":{"type":"text"},"actions":[{"op":"animate-in","duration":0.6,"offsetY":80,"ease":"smooth"},{"op":"stagger","frames":3}],"dryRun":true}'
+```
+
+Remove `dryRun` to apply after review. One undo group covers the batch. A runtime failure may leave partial changes. Renders, exported files and cache purges can’t be undone with Cmd+Z.
+
+[See ten live queries and their token counts](docs/benchmark.md) · [aedev.tools](https://aedev.tools)
+
+![AE Skills Demo](assets/demo.gif)
 
 ## Example prompts
 
@@ -62,7 +69,7 @@ npx skills add aedev-tools/adobe-agent-skills
 ## Requirements
 
 - Adobe After Effects (any recent version)
-- macOS (Windows support coming soon)
+- macOS
 - A coding agent that supports [Agent Skills](https://agentskills.io) (Claude Code, Cursor, etc.)
 
 ## What's inside
@@ -80,7 +87,7 @@ The skill includes domain knowledge and tooling across the full After Effects sc
 | Rendering | Render queue, output modules, export |
 | Batch Operations | Bulk modifications across layers and comps |
 
-**32 built-in actions** that handle common tasks without generating code:
+**32 original built-in actions** that handle common tasks without generating code:
 
 | Script | What it does |
 |---|---|
